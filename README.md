@@ -1,8 +1,8 @@
 # AdvanceGG - a high performance image manipulation and 2D Graphics Library for Go 🎨
 
-### Package gg provides a simple API for rendering 2D graphics in pure Go . advancegg more powerfull to do that same work , advancegg high performance image manipulation lib and rendering 2D graphics write in pure go.
-[![Go Version](https://img.shields.io/badge/Go-1.18+-00ADD8?style=for-the-badge&logo=go)](https://golang.org)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+### Package gg provides a simple API for rendering 2D graphics in pure Go. AdvanceGG is a high-performance image manipulation and 2D graphics library written in pure Go. It adds shapes, text shaping, image filters, layers, and animations on top of that foundation.
+[![Go Version](https://img.shields.io/badge/Go-1.23+-00ADD8?style=for-the-badge&logo=go)](https://golang.org)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE.md)
 [![Documentation](https://img.shields.io/badge/📚_Docs-Live-blue?style=for-the-badge)](https://advancegg.pages.dev/)
 [![Examples](https://img.shields.io/badge/🎨_Examples-50+-orange?style=for-the-badge)](https://advancegg.pages.dev/examples/)
 [![GitHub Stars](https://img.shields.io/github/stars/GrandpaEJ/advancegg?style=for-the-badge&logo=github)](https://github.com/GrandpaEJ/advancegg/stargazers)
@@ -84,17 +84,17 @@ go get github.com/GrandpaEJ/advancegg@v1.0.0
 ```
 
 **System Requirements:**
-- ✅ **Go 1.18+** (supports generics and latest performance improvements)
+- ✅ **Go 1.23+** (uses generics and current standard-library APIs)
 - ✅ **Any OS** - Windows, macOS, Linux, FreeBSD
 - ✅ **Any Architecture** - AMD64, ARM64, 386, ARM
 - ✅ **WebAssembly** - Run in browsers with WASM support
-- ✅ **Zero Dependencies** - No external libraries or system packages required
+- ✅ **No CGO** - Pure Go, with a small set of pure-Go dependencies
 
 ## 🌟 Why Choose AdvanceGG?
 
 ### 🏆 **Industry-Leading Features**
-- **🎯 Zero Dependencies** - Pure Go implementation, no external libraries required
-- **⚡ Blazing Fast** - SIMD optimizations and memory pooling for maximum performance
+- **🎯 No CGO** - Pure Go implementation, no system libraries required
+- **⚡ Blazing Fast** - Parallel row processing and reusable buffers for heavy operations
 - **🎨 Professional Quality** - Production-ready graphics rivaling commercial solutions
 - **📱 Cross-Platform** - Works seamlessly on Windows, macOS, Linux, and WebAssembly
 - **🔧 Developer-Friendly** - Intuitive API with excellent error messages and debugging tools
@@ -150,7 +150,7 @@ func main() {
     dc.Fill()
 
     // Add beautiful typography
-    dc.LoadFontFace("fonts/arial.ttf", 48)
+    dc.LoadFontFace("assets/fonts/NotoSans-Regular.ttf", 48)
     dc.SetRGB(1, 1, 1)
     dc.DrawStringAnchored("Hello AdvanceGG!", 600, 500, 0.5, 0.5)
 
@@ -216,19 +216,19 @@ func main() {
         dc.Fill()
 
         // Value labels with custom font
-        dc.LoadFontFace("fonts/roboto-bold.ttf", 16)
+        dc.LoadFontFace("assets/fonts/NotoSans-Bold.ttf", 16)
         dc.SetRGB(0.2, 0.2, 0.2)
         dc.DrawStringAnchored(fmt.Sprintf("%.0f%%", data.value),
                              x+40, 530-height, 0.5, 0.5)
 
         // Month labels
-        dc.LoadFontFace("fonts/roboto-regular.ttf", 14)
+        dc.LoadFontFace("assets/fonts/NotoSans-Regular.ttf", 14)
         dc.SetRGB(0.4, 0.4, 0.4)
         dc.DrawStringAnchored(data.month, x+40, 580, 0.5, 0.5)
     }
 
     // Chart title with elegant typography
-    dc.LoadFontFace("fonts/roboto-light.ttf", 32)
+    dc.LoadFontFace("assets/fonts/NotoSans-Bold.ttf", 32)
     dc.SetRGB(0.1, 0.1, 0.1)
     dc.DrawStringAnchored("Sales Performance Dashboard", 500, 80, 0.5, 0.5)
 
@@ -248,18 +248,18 @@ func main() {
 
 | Category | Examples | What You'll Learn |
 |----------|----------|-------------------|
-| 🎯 **[Basic Drawing](examples/basic-shapes.go)** | Shapes, paths, curves | Foundation skills for any graphics project |
-| ✨ **[Text Effects](examples/text-effects.go)** | Typography, text-on-path | Create stunning text designs and layouts |
-| 🖼️ **[Image Processing](examples/image-filters.go)** | Filters, color correction | Professional photo editing capabilities |
-| 🏗️ **[Layer System](examples/layer-compositing.go)** | Multi-layer compositing with blend modes | Photoshop-style layer management |
-| 📊 **[Data Visualization](examples/data-visualization.go)** | Charts, graphs, dashboards | Business intelligence and analytics |
-| 🎮 **[Game Graphics](examples/game-graphics.go)** | Sprites, UI, animations | Game development assets and effects |
-| 🌈 **[Creative Coding](examples/creative-effects.go)** | Generative art, patterns | Artistic and experimental graphics |
-| 🔬 **[Scientific Plots](examples/scientific-visualization.go)** | Mathematical visualization | Research and academic graphics |
-| 🎨 **[Advanced Strokes](examples/advanced-strokes.go)** | Dashed patterns, gradient strokes | Professional stroke effects |
-| 🎪 **[DOM Object Model](examples/dom-object-model.go)** | CSS-style element management | Modern web-like graphics API |
-| 🎯 **[Hit Testing](examples/hit-testing.go)** | Interactive graphics, UI elements | Point-in-path detection and interaction |
-| 🎬 **[Animation](examples/animation-demo.go)** | Frame-based animations, easing | Smooth transitions and effects |
+| 🎯 **[Basic Drawing](examples/shapes/circle.go)** | Shapes, paths, curves | Foundation skills for any graphics project |
+| ✨ **[Text Effects](examples/text/text-on-path.go)** | Typography, text-on-path | Create stunning text designs and layouts |
+| 🖼️ **[Image Processing](examples/filters/image-filters.go)** | Filters, color correction | Professional photo editing capabilities |
+| 🏗️ **[Layer System](examples/layers/layer-compositing.go)** | Multi-layer compositing with blend modes | Photoshop-style layer management |
+| 📊 **[Data Visualization](examples/charts/data-visualization.go)** | Charts, graphs, dashboards | Business intelligence and analytics |
+| 🎮 **[Game Graphics](examples/games/game-graphics.go)** | Sprites, UI, animations | Game development assets and effects |
+| 🌈 **[Creative Coding](examples/patterns/advanced-patterns-filters.go)** | Generative art, patterns | Artistic and experimental graphics |
+| 🔬 **[Scientific Plots](examples/misc/scatter.go)** | Mathematical visualization | Research and academic graphics |
+| 🎨 **[Advanced Strokes](examples/advanced/advanced-strokes.go)** | Dashed patterns, gradient strokes | Professional stroke effects |
+| 🎪 **[DOM Object Model](examples/advanced/dom-object-model.go)** | CSS-style element management | Modern web-like graphics API |
+| 🎯 **[Hit Testing](examples/advanced/hit-testing.go)** | Interactive graphics, UI elements | Point-in-path detection and interaction |
+| 🎬 **[Animation](examples/animation/animation-demo.go)** | Frame-based animations, easing | Smooth transitions and effects |
 
 </div>
 
@@ -300,7 +300,7 @@ func main() {
 
 ## 🆕 Latest Features & Enhancements
 
-### 🚀 **Recently Added (v1.1.0)**
+### 🚀 **Performance & Rendering Highlights**
 
 <details>
 <summary><strong>⚡ Performance Optimizations</strong> - Click to expand</summary>
@@ -353,8 +353,8 @@ dc.LoadFontFace("assets/fonts/NotoSans-Regular.ttf", 16)
 dc.DrawString("Hello 世界 🌍", x, y)
 
 // Text on custom paths
-advance.DrawTextOnCircle(dc, "Circular Text", centerX, centerY, radius)
-advance.DrawTextOnWave(dc, "Wave Text", startX, startY, endX, amplitude, frequency)
+advancegg.DrawTextOnCircle(dc, "Circular Text", centerX, centerY, radius)
+advancegg.DrawTextOnWave(dc, "Wave Text", startX, startY, endX, amplitude, frequency)
 ```
 
 </details>
@@ -431,7 +431,7 @@ AdvanceGG is engineered for speed. Here's how it performs in real-world scenario
 | 📱 **WebAssembly** | ✅ Yes | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
 | 🎯 **Ease of Use** | ✅ Excellent | ⚠️ Complex | ✅ Good | ⚠️ Limited | ⚠️ Limited |
 | 📚 **Documentation** | ✅ Comprehensive | ⚠️ Basic | ⚠️ Basic | ⚠️ Basic | ⚠️ Basic |
-| 🔧 **Dependencies** | ✅ Zero | ❌ Many | ✅ Few | ✅ Few | ✅ Few |
+| 🔧 **Dependencies** | ✅ Few (pure Go) | ❌ Many | ✅ Few | ✅ Few | ✅ Few |
 
 
 ### 🎯 **Use Cases**
@@ -461,13 +461,13 @@ AdvanceGG is engineered for speed. Here's how it performs in real-world scenario
 <summary><strong>🚀 Getting Started Issues</strong></summary>
 
 **Q: Installation fails with module errors**<br>
-A: Ensure you're using Go 1.18+ and run `go mod tidy` after installation.
+A: Ensure you're using Go 1.23+ and run `go mod tidy` after installation.
 
 **Q: Fonts not loading properly**<br>
 A: Check font file paths and ensure TTF/OTF files are accessible. Use absolute paths for reliability.
 
 **Q: Images appear blurry**<br>
-A: Use high DPI settings with `dc.SetDPI(144)` for crisp output on high-resolution displays.
+A: Render at the final output size. For high-DPI output, load the font with a matching DPI: `dc.LoadFontFaceWithOptions(path, &truetype.Options{Size: 48, DPI: 144})`.
 
 </details>
 
@@ -475,10 +475,10 @@ A: Use high DPI settings with `dc.SetDPI(144)` for crisp output on high-resoluti
 <summary><strong>⚡ Performance Optimization</strong></summary>
 
 **Q: Slow rendering performance**<br>
-A: Enable SIMD optimizations with `dc.SetSIMDEnabled(true)` and use memory pooling.
+A: Reuse the `Context`, pre-load fonts once, and batch many primitives with `dc.BeginBatch()` / `dc.BatchCircles(...)`. Image filters already process rows in parallel where it helps.
 
 **Q: High memory usage**<br>
-A: Enable memory pooling with `dc.SetMemoryPooling(true)` and clear caches periodically.
+A: Reuse contexts and image buffers, avoid loading oversized source images, and release references to large images when you are done with them.
 
 **Q: Large file sizes**<br>
 A: Adjust JPEG quality settings and use appropriate image formats (PNG for graphics, JPEG for photos).
@@ -515,7 +515,7 @@ go test ./...
 go test -bench=. ./...
 
 # Generate examples
-go run examples/generate-all.go
+go run scripts/run_examples.go
 ```
 
 ### 🏆 **Contributors**
@@ -528,7 +528,7 @@ go run examples/generate-all.go
 
 ### 📜 **MIT License**
 
-AdvanceGG is released under the [MIT License](LICENSE)
+AdvanceGG is released under the [MIT License](LICENSE.md)
 
 ```
 Copyright (c) 2024 GrandpaEJ
