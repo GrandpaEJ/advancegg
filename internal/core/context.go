@@ -1730,6 +1730,13 @@ func (dc *Context) MeasureMultilineString(s string, lineSpacing float64) (width,
 // MeasureString returns the rendered width and height of the specified text
 // given the current font face.
 func (dc *Context) MeasureString(s string) (w, h float64) {
+	if containsEmoji(s) {
+		return dc.measureMixedString(s, dc.fontHeight)
+	}
+	if dc.textShaper != nil && dc.textShaper.HasFont() {
+		return dc.textShaper.ShapeText(s).Width, dc.fontHeight
+	}
+
 	d := &font.Drawer{
 		Face: dc.fontFace,
 	}
