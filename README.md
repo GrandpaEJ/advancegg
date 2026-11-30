@@ -2,9 +2,10 @@
 
 ### Package gg provides a simple API for rendering 2D graphics in pure Go. AdvanceGG is a high-performance image manipulation and 2D graphics library written in pure Go. It adds shapes, text shaping, image filters, layers, and animations on top of that foundation.
 [![Go Version](https://img.shields.io/badge/Go-1.23+-00ADD8?style=for-the-badge&logo=go)](https://golang.org)
+[![Release](https://img.shields.io/github/v/tag/GrandpaEJ/advancegg?style=for-the-badge&label=release)](https://github.com/GrandpaEJ/advancegg/tags)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE.md)
 [![Documentation](https://img.shields.io/badge/📚_Docs-Live-blue?style=for-the-badge)](https://advancegg.pages.dev/)
-[![Examples](https://img.shields.io/badge/🎨_Examples-50+-orange?style=for-the-badge)](https://advancegg.pages.dev/examples/)
+[![Examples](https://img.shields.io/badge/🎨_Examples-75+-orange?style=for-the-badge)](https://advancegg.pages.dev/examples/)
 [![GitHub Stars](https://img.shields.io/github/stars/GrandpaEJ/advancegg?style=for-the-badge&logo=github)](https://github.com/GrandpaEJ/advancegg/stargazers)
 
 > **The most advanced, feature-rich 2D graphics library for Go developers.** Create stunning visualizations, professional charts, game graphics, and interactive applications with unparalleled ease and performance.<br>
@@ -115,7 +116,7 @@ go get github.com/GrandpaEJ/advancegg@v1.0.0
 |----------|-------------|------|
 | 🚀 **Quick Start** | Get up and running in 5 minutes | [Getting Started](https://advancegg.pages.dev/getting-started.html) |
 | 📋 **API Reference** | Complete function documentation | [API Docs](https://advancegg.pages.dev/api/) |
-| 🎨 **Examples Gallery** | 50+ practical examples with source code | [Examples](https://advancegg.pages.dev/examples/) |
+| 🎨 **Examples Gallery** | 75+ practical examples with source code | [Examples](https://advancegg.pages.dev/examples/) |
 | 💡 **Live Demos** | Interactive examples you can run | [Demo Site](https://advancegg.pages.dev/) |
 | 🎯 **Tutorials** | Step-by-step learning guides | [Tutorials](https://advancegg.pages.dev/getting-started.html#tutorials) |
 
@@ -244,7 +245,7 @@ func main() {
 
 <div align="center">
 
-### 🏆 **50+ Production-Ready Examples**
+### 🏆 **75+ Production-Ready Examples**
 
 | Category | Examples | What You'll Learn |
 |----------|----------|-------------------|
@@ -422,16 +423,50 @@ AdvanceGG is engineered for speed. Here's how it performs in real-world scenario
 
 ## 🆚 Comparison with Alternatives
 
-| Feature | AdvanceGG | Cairo/Go | Gg | Imaging | Canvas |
-|---------|-----------|----------|----|---------| -------|
-| 🎨 **Layer System** | ✅ Full | ❌ No | ❌ No | ❌ No | ❌ No |
-<!-- | 📝 **Unicode/Emoji** | ✅ Complete | ⚠️ Basic | ⚠️ Basic | ❌ No | ❌ No | -->
-| 🖼️ **Image Filters** | ✅ 20+ | ❌ No | ❌ No | ✅ 10+ | ❌ No |
-| ⚡ **Performance** | ✅ SIMD | ⚠️ Medium | ⚠️ Medium | ⚠️ Medium | ⚠️ Medium |
-| 📱 **WebAssembly** | ✅ Yes | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
-| 🎯 **Ease of Use** | ✅ Excellent | ⚠️ Complex | ✅ Good | ⚠️ Limited | ⚠️ Limited |
-| 📚 **Documentation** | ✅ Comprehensive | ⚠️ Basic | ⚠️ Basic | ⚠️ Basic | ⚠️ Basic |
-| 🔧 **Dependencies** | ✅ Few (pure Go) | ❌ Many | ✅ Few | ✅ Few | ✅ Few |
+AdvanceGG **v1.7.1** compared with the main Go graphics and image-processing
+libraries: [fogleman/gg](https://github.com/fogleman/gg),
+[disintegration/imaging](https://github.com/disintegration/imaging),
+[tdewolff/canvas](https://github.com/tdewolff/canvas), and
+[ungerik/go-cairo](https://github.com/ungerik/go-cairo). The table reflects
+core-library features in the tagged release, based on each project's public API
+and documentation. ❌ means no documented support.
+
+### 📦 AdvanceGG v1.7.1 at a Glance
+
+| Metric | Value |
+|--------|-------|
+| Latest tag | **v1.7.1** |
+| Public `Context` methods | **148** |
+| Image formats | **6 load** (PNG, JPEG, GIF, BMP, TIFF, WebP) / **5 save** |
+| Layers | **16 blend modes** + Porter-Duff |
+| Examples | **75+** runnable programs |
+| Direct Go dependencies | **3** (all pure Go) |
+| CGO | **Not required** |
+| WebAssembly | **Builds with `GOOS=js GOARCH=wasm`** |
+
+| Capability | AdvanceGG | gg | imaging | canvas | go-cairo |
+|---|---|---|---|---|---|
+| Primary focus | 2D graphics + image processing | 2D drawing | Image processing | Vector graphics | Cairo binding |
+| Vector drawing | ✅ | ✅ | ❌ | ✅ | ✅ |
+| Text layout | ✅ wrap, boxes, text-on-path | ✅ basic | ❌ | ✅ advanced line breaking | ✅ toy API |
+| Complex-script shaping | ✅ GPOS/GSUB (Arabic, Indic, Bengali) | ❌ | ❌ | ✅ pure-Go HarfBuzz | ❌ |
+| Color emoji | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Image filters | ✅ built-in + CSS chains | ❌ | ✅ 10+ | ❌ | ❌ |
+| Layers / blend modes | ✅ 16 blend modes + Porter-Duff | ❌ | ❌ | ⚠️ render layers only | ❌ |
+| DOM / hit testing / guides | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Animation / GIF | ✅ frame animation + GIF | ❌ | ❌ static GIF only | ❌ | ❌ |
+| SVG import | ⚠️ internal (build tag) | ❌ | ❌ | ✅ | ❌ |
+| SVG / PDF / EPS export | ⚠️ internal SVG only | ❌ | ❌ | ✅ | ✅ |
+| WebAssembly | ✅ tested | ✅ pure Go | ✅ pure Go | ✅ pure Go | ❌ CGO |
+| CGO required | No | No | No | No (optional HarfBuzz/FriBidi) | **Yes** |
+| Direct dependencies | 3 | few | 1 | many | libcairo |
+
+> **Notes:** AdvanceGG's SVG code currently lives in `internal/advance` behind
+> the `svg` build tag and is not yet exported by the public package. WebAssembly
+> support for AdvanceGG was verified with the current source (`GOOS=js
+> GOARCH=wasm go build .`); the other pure-Go libraries are WASM-compatible by
+> design. `go-cairo` requires the Cairo C library and is therefore not usable
+> in a CGO-free or WASM build.
 
 
 ### 🎯 **Use Cases**
