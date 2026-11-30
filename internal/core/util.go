@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"image/color"
 	"image/draw"
 	"image/gif"
 	"image/jpeg"
@@ -168,6 +169,14 @@ func imageToRGBA(src image.Image) *image.RGBA {
 	dst := image.NewRGBA(bounds)
 	draw.Draw(dst, bounds, src, bounds.Min, draw.Src)
 	return dst
+}
+
+// ColorFromHex creates a color from a CSS-style hex string. The leading pound
+// sign (#) is optional. Three-digit shorthand (#f00), six-digit (#ff0000), and
+// eight-digit (#ff000080) forms are supported.
+func ColorFromHex(x string) color.RGBA {
+	r, g, b, a := parseHexColor(x)
+	return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: uint8(a)}
 }
 
 func parseHexColor(x string) (r, g, b, a int) {

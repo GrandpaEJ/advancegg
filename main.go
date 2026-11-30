@@ -115,20 +115,21 @@ var (
 
 // Utility functions
 var (
-	Radians   = core.Radians
-	Degrees   = core.Degrees
-	LoadImage = core.LoadImage
-	LoadPNG   = core.LoadPNG
-	LoadJPG   = core.LoadJPG
-	LoadGIF   = core.LoadGIF
-	LoadBMP   = core.LoadBMP
-	LoadTIFF  = core.LoadTIFF
-	LoadWebP  = core.LoadWebP
-	SavePNG   = core.SavePNG
-	SaveJPEG  = core.SaveJPEG
-	SaveGIF   = core.SaveGIF
-	SaveBMP   = core.SaveBMP
-	SaveTIFF  = core.SaveTIFF
+	Radians      = core.Radians
+	Degrees      = core.Degrees
+	ColorFromHex = core.ColorFromHex
+	LoadImage    = core.LoadImage
+	LoadPNG      = core.LoadPNG
+	LoadJPG      = core.LoadJPG
+	LoadGIF      = core.LoadGIF
+	LoadBMP      = core.LoadBMP
+	LoadTIFF     = core.LoadTIFF
+	LoadWebP     = core.LoadWebP
+	SavePNG      = core.SavePNG
+	SaveJPEG     = core.SaveJPEG
+	SaveGIF      = core.SaveGIF
+	SaveBMP      = core.SaveBMP
+	SaveTIFF     = core.SaveTIFF
 )
 
 // Font loading functions
