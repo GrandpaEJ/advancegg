@@ -1,439 +1,655 @@
 # AdvanceGG API Reference
 
-## Core Context API
+Import path:
 
-### Context Creation
 ```go
-// Create a new drawing context
+import advancegg "github.com/GrandpaEJ/advancegg"
+```
+
+All public types below are re-exported from the top-level `advancegg` package.
+The `internal/` packages are implementation details and cannot be imported by
+users.
+
+## Context Creation
+
+```go
+// Create a transparent canvas.
 dc := advancegg.NewContext(width, height)
 
-// Create with custom DPI
-dc := advancegg.NewContextWithDPI(width, height, dpi)
+// Wrap an existing image.
+dc := advancegg.NewContextForImage(img)
+dc := advancegg.NewContextForRGBA(rgba)
+
+// Pillow-style constructors.
+dc = advancegg.CreateNew(width, height, backgroundColor)
+dc = advancegg.CreateNewRGBA(width, height, r, g, b, a) // uint8 values
+dc = advancegg.CreateNewRGB(width, height, r, g, b)     // uint8 values
+dc = advancegg.CreateNewGrayscale(width, height, gray)  // uint8 value
+dc = advancegg.CreateNewTransparent(width, height)
 ```
 
-### Drawing Operations
+There is no separate DPI constructor. DPI is a font-rendering option; see
+[Fonts](#fonts).
 
-#### Basic Shapes
+## Drawing
+
+### Basic Shapes
+
 ```go
-// Rectangles
+dc.DrawPoint(x, y, radius)
+dc.DrawLine(x1, y1, x2, y2)
 dc.DrawRectangle(x, y, width, height)
 dc.DrawRoundedRectangle(x, y, width, height, radius)
-
-// Circles and Ellipses
 dc.DrawCircle(x, y, radius)
-dc.DrawEllipse(x, y, rx, ry)
-
-// Lines
-dc.DrawLine(x1, y1, x2, y2)
-dc.MoveTo(x, y)
-dc.LineTo(x, y)
+dc.DrawEllipse(x, y, radiusX, radiusY)
+dc.DrawArc(x, y, radius, startAngle, endAngle)
+dc.DrawEllipticalArc(x, y, radiusX, radiusY, startAngle, endAngle)
+dc.DrawPolygon(x, y, radius, sides)
+dc.DrawRegularPolygon(sides, x, y, radius, rotation)
+dc.DrawStar(x, y, outerRadius, innerRadius, points)
+dc.DrawPieSlice(x, y, radius, startAngle, endAngle)
+dc.DrawDonut(x, y, outerRadius, innerRadius)
 ```
 
-#### Path Operations
+All of these append to the current path. Call `Fill()` or `Stroke()` to render.
+
+### Paths
+
 ```go
-// Start a new path
-dc.NewPath()
-
-// Move without drawing
 dc.MoveTo(x, y)
-
-// Draw lines
 dc.LineTo(x, y)
-
-// Curves
-dc.QuadraticCurveTo(cpx, cpy, x, y)
-dc.BezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y)
-
-// Arcs
-dc.Arc(x, y, radius, startAngle, endAngle, anticlockwise)
-dc.ArcTo(x1, y1, x2, y2, radius)
-
-// Close path
+dc.QuadraticTo(controlX, controlY, x, y)
+dc.CubicTo(controlX1, controlY1, controlX2, controlY2, x, y)
 dc.ClosePath()
+dc.NewSubPath()
+dc.ClearPath()
+
+// Current point of the path, and whether one exists.
+point, ok := dc.GetCurrentPoint()
 ```
 
-#### Fill and Stroke
+### Path2D
+
+`Path2D` is a reusable path object:
+
 ```go
-// Fill operations
+path := advancegg.NewPath2D()
+path.Rect(10, 10, 100, 50)
+path.MoveTo(0, 0)
+path.LineTo(100, 100)
+path.QuadraticCurveTo(150, 0, 200, 100)
+path.BezierCurveTo(210, 20, 260, 20, 280, 100)
+path.Arc(100, 100, 50, 0, math.Pi, false)
+path.ArcTo(x1, y1, x2, y2, radius)
+path.Ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle, counterclockwise)
+path.ClosePath()
+path.AddPath(other)
+
+dc.DrawPath2D(path)
+dc.FillPath2D(path)
+dc.StrokePath2D(path)
+dc.ClipPath2D(path)
+inside := dc.IsPointInPath2D(path, x, y)
+```
+
+### Fill and Stroke
+
+```go
 dc.Fill()
-dc.FillPreserve()
-
-// Stroke operations
+dc.FillPreserve() // keep the path after filling
 dc.Stroke()
-dc.StrokePreserve()
+dc.StrokePreserve() // keep the path after stroking
 
-// Combined
-dc.FillAndStroke()
+// Fill and stroke the same path: preserve after the first operation.
+dc.FillPreserve()
+dc.Stroke()
 ```
 
-### Colors and Styles
+## Colors
 
-#### Color Setting
+### Color Setting
+
 ```go
-// RGB (0.0 to 1.0)
+// Float values in the 0..1 range.
 dc.SetRGB(r, g, b)
-
-// RGBA with alpha
 dc.SetRGBA(r, g, b, a)
 
-// Hex colors
-dc.SetHexColor("#FF5733")
+// Integer values in the 0..255 range.
+dc.SetRGB255(r, g, b)
+dc.SetRGBA255(r, g, b, a)
 
-// Named colors
-dc.SetColor(color.RGBA{255, 0, 0, 255})
+// Hex string: "#f00", "#ff0000", or "#ff000080".
+dc.SetHexColor("#ff5733")
+
+// Any image/color value.
+dc.SetColor(color.RGBA{R: 255, A: 255})
+
+// Professional color spaces.
+dc.SetCMYK(c, m, y, k)
+dc.SetHSV(h, s, v)
+dc.SetHSL(h, s, l)
+dc.SetLAB(l, a, b)
 ```
 
-#### Gradients
+### Color Helpers
+
 ```go
-// Linear gradient
-gradient := dc.NewLinearGradient(x1, y1, x2, y2)
-gradient.AddColorStop(0, color.RGBA{255, 0, 0, 255})
-gradient.AddColorStop(1, color.RGBA{0, 0, 255, 255})
+c := advancegg.ColorFromHex("#667eea")   // color.RGBA
+c = advancegg.ColorFromHex("#ff000080")  // alpha included
+
+c = advancegg.NewColor(r, g, b, a)             // float 0..1
+c = advancegg.NewColorFromRGBA255(r, g, b, a)  // uint8 0..255
+```
+
+### Gradients and Patterns
+
+Gradients are context-independent constructors, not `Context` methods:
+
+```go
+gradient := advancegg.NewLinearGradient(x0, y0, x1, y1)
+gradient.AddColorStop(0, advancegg.ColorFromHex("#667eea"))
+gradient.AddColorStop(1, advancegg.ColorFromHex("#764ba2"))
 dc.SetFillStyle(gradient)
 
-// Radial gradient
-radial := dc.NewRadialGradient(x1, y1, r1, x2, y2, r2)
-radial.AddColorStop(0, color.RGBA{255, 255, 255, 255})
-radial.AddColorStop(1, color.RGBA{0, 0, 0, 255})
+radial := advancegg.NewRadialGradient(x0, y0, r0, x1, y1, r1)
+radial.AddColorStop(0, color.White)
+radial.AddColorStop(1, color.Black)
 dc.SetFillStyle(radial)
+
+conic := advancegg.NewConicGradient(centerX, centerY, degrees)
+
+solid := advancegg.NewSolidPattern(color.RGBA{R: 255, A: 255})
+texture := advancegg.NewSurfacePattern(img, advancegg.RepeatBoth)
 ```
 
-#### Line Styles
+Use `dc.SetStrokeStyle(...)` for stroked gradients and patterns.
+
+### Line Styles
+
 ```go
-// Line width
 dc.SetLineWidth(width)
+dc.SetLineCap(advancegg.LineCapRound)  // LineCapButt, LineCapRound, LineCapSquare
+dc.SetLineJoin(advancegg.LineJoinRound) // LineJoinRound, LineJoinBevel
 
-// Line cap styles
-dc.SetLineCap(advancegg.LineCapRound)
-dc.SetLineCap(advancegg.LineCapButt)
-dc.SetLineCap(advancegg.LineCapSquare)
-
-// Line join styles
-dc.SetLineJoin(advancegg.LineJoinRound)
-dc.SetLineJoin(advancegg.LineJoinBevel)
-dc.SetLineJoin(advancegg.LineJoinMiter)
-
-// Dashed lines
-dc.SetDash([]float64{5, 5}) // 5 pixels on, 5 pixels off
+dc.SetDash(5, 5, 2, 5) // variadic dash pattern
 dc.SetDashOffset(offset)
 ```
 
-### Text Rendering
+`LineJoinMiter` is not implemented by the underlying rasterizer; use round or
+bevel joins. Advanced stroke styles (gradient, dashed, tapered) are available
+through `advancegg.NewStrokeStyle`, `advancegg.CreateDashedStroke`,
+`advancegg.CreateGradientStroke`, and `advancegg.CreateTaperedStroke`.
 
-#### Basic Text
+## Text
+
+### Drawing Text
+
 ```go
-// Draw text
-dc.DrawString("Hello World", x, y)
-
-// Anchored text (alignment)
+dc.DrawString("Hello", x, y)
 dc.DrawStringAnchored("Centered", x, y, 0.5, 0.5)
 
-// Wrapped text
-dc.DrawStringWrapped("Long text...", x, y, ax, ay, width, lineSpacing, align)
+dc.DrawStringWrapped(
+    "Long text...",
+    x, y,
+    0.5, 0.5,          // anchor
+    maxWidth,
+    1.5,               // line spacing
+    advancegg.AlignCenter,
+)
+
+dc.DrawTextBox("Text", x, y, width, height, advancegg.AlignLeft)
+dc.DrawTextBoxAnchored("Text", x, y, ax, ay, width, height, advancegg.AlignCenter)
+dc.DrawAlignedText("Text", x, y, width, advancegg.AlignRight, advancegg.AlignCenter)
 ```
 
-#### Font Management
+### Fonts
+
 ```go
-// Load font from file
-dc.LoadFontFace("path/to/font.ttf", size)
+// Load a TTF or OTF file. Re-load with a different size to change size.
+err := dc.LoadFontFace("font.ttf", 24)
+err = dc.LoadTTFFace("font.ttf", 24)
+err = dc.LoadOTFFace("font.otf", 24)
+err = dc.LoadFontFaceFromBytes(fontData, 24)
 
-// Set font size
-dc.SetFontSize(size)
+// Custom truetype options, including DPI and hinting.
+err = dc.LoadFontFaceWithOptions("font.ttf", &truetype.Options{
+    Size: 24,
+    DPI:  144,
+})
 
-// Text measurement
-width := dc.MeasureString("text")
-width, height := dc.MeasureStringWrapped("text", width)
+// Reuse a font.Face directly.
+dc.SetFontFace(face)
+
+// Per-script fonts for mixed-script text.
+err = dc.LoadScriptFont(advancegg.ScriptBengali, "NotoSansBengali-Regular.ttf", 24)
 ```
 
-#### Advanced Text Features
-```go
-// Text on paths
-advance.DrawTextOnCircle(dc, "Circular Text", centerX, centerY, radius)
-advance.DrawTextOnWave(dc, "Wave Text", startX, startY, endX, amplitude, frequency)
-advance.DrawTextOnSpiral(dc, "Spiral Text", centerX, centerY, startRadius, endRadius, turns)
+Package-level helpers:
 
-// Text with custom alignment
-textOnPath := advance.NewSimpleTextOnPath("Custom Text")
-textOnPath.Alignment = advance.SimpleAlignCenter
-textOnPath.Spacing = 1.2
-textOnPath.Offset = 10
+```go
+face, err := advancegg.LoadFontFace("font.ttf", 24)
+face, err = advancegg.LoadTTFFace("font.ttf", 24)
+face, err = advancegg.LoadOTFFace("font.otf", 24)
+face, err = advancegg.ParseFontFace(fontData, 24)
+face, err = advancegg.ParseFontFaceWithOptions(fontData, options)
+format, err := advancegg.GetFontFormat("font.ttf")
 ```
 
-### Transformations
+### Measurement and Wrapping
 
-#### Matrix Operations
 ```go
-// Translation
+width, height := dc.MeasureString("text")
+metrics := dc.MeasureTextMetrics("text")
+
+lines := dc.WordWrap("long text", maxWidth)
+width, height = dc.MeasureMultilineString(strings.Join(lines, "\n"), lineSpacing)
+
+ascent, descent, lineGap := dc.GetFontMetrics()
+w := dc.GetTextWidth("text")
+h := dc.GetTextHeight("text")
+lh := dc.GetLineHeight()
+baseline := dc.GetBaseline()
+```
+
+### Emoji and Unicode
+
+```go
+dc.SetEnableAutoEmoji(true)  // default behavior for DrawString
+dc.SetEmojiSize(32)
+
+renderer := dc.GetEmojiRenderer()
+err := renderer.LoadEmojiFont("NotoColorEmoji.ttf")
+
+dc.DrawString("Hello 👋 World 🌍", x, y)
+dc.DrawStringWithEmoji("Hello 👋", x, y)
+```
+
+Script shaping is handled automatically for supported scripts. Constants
+include `ScriptLatin`, `ScriptArabic`, `ScriptHebrew`, `ScriptDevanagari`,
+`ScriptThai`, `ScriptChinese`, `ScriptJapanese`, `ScriptKorean`,
+`ScriptCyrillic`, `ScriptGreek`, and `ScriptBengali`. Direction constants:
+`TextDirectionLTR`, `TextDirectionRTL`, `TextDirectionTTB`, `TextDirectionBTT`.
+
+### Text on Path
+
+```go
+advancegg.DrawTextOnCircle(dc, "Circular", centerX, centerY, radius)
+advancegg.DrawTextOnWave(dc, "Wave", startX, startY, endX, amplitude, frequency)
+advancegg.DrawTextOnSpiral(dc, "Spiral", centerX, centerY, startRadius, endRadius, turns)
+advancegg.DrawTextOnArc(dc, "Arc", centerX, centerY, radius, startAngle, endAngle)
+advancegg.DrawTextOnBezier(dc, "Bezier", startX, startY, controlX, controlY, endX, endY)
+```
+
+## Transformations
+
+```go
 dc.Translate(dx, dy)
-
-// Rotation (in radians)
-dc.Rotate(angle)
-
-// Scaling
 dc.Scale(sx, sy)
+dc.ScaleAbout(sx, sy, aboutX, aboutY)
+dc.Rotate(radians)
+dc.RotateAbout(radians, aboutX, aboutY)
+dc.Shear(shx, shy)
+dc.ShearAbout(shx, shy, aboutX, aboutY)
 
-// Skewing
-dc.Shear(sx, sy)
+tx, ty := dc.TransformPoint(x, y)
+dc.InvertY()
 
-// Custom matrix
-dc.SetMatrix(matrix)
-dc.MultiplyMatrix(matrix)
-```
-
-#### Transformation Stack
-```go
-// Save current state
+// State stack.
 dc.Push()
-
-// Apply transformations
 dc.Translate(100, 100)
 dc.Rotate(math.Pi / 4)
-
-// Restore previous state
 dc.Pop()
 ```
 
-### Image Operations
+Matrix helpers are package-level values: `advancegg.Identity`,
+`advancegg.Translate`, `advancegg.Scale`, `advancegg.Rotate`,
+`advancegg.Shear`. A `Matrix` has `Multiply`, `TransformPoint`, and
+`TransformVector` methods.
 
-#### Image Loading and Drawing
+## Images and Pixels
+
 ```go
-// Load image
 img, err := advancegg.LoadImage("image.png")
-if err != nil {
-    log.Fatal(err)
-}
+img, err = advancegg.LoadPNG("image.png")
 
-// Draw image
-dc.DrawImage(img, x, y)
+dc.DrawImage(img, x, y)                  // x, y are ints
+dc.DrawImageAnchored(img, x, y, 0.5, 0.5)
+current := dc.Image()
 
-// Draw scaled image
-dc.DrawImageAnchored(img, x, y, ax, ay)
+// ImageData is a pixel buffer.
+data := dc.GetImageData()
+region := dc.GetImageDataRegion(x, y, width, height)
+dc.PutImageData(data)
+dc.PutImageDataAt(region, x, y)
+data = dc.CreateImageData(width, height)
 
-// Get current image
-currentImg := dc.Image()
+pixel := data.GetPixel(x, y)
+data.SetPixel(x, y, r, g, b, a)
+data.FillRect(x, y, width, height, r, g, b, a)
+data = data.Resize(width, height)
+data.FlipHorizontal()
+data.FlipVertical()
+data.Rotate90()
+data.ApplyKernel(kernel)
 ```
 
-#### Image Data Operations
+## Filters
+
+Filters are functions over `image.Image`. Some return a `Filter` that must be
+applied to an image; the rest are applied directly.
+
 ```go
-// Get image data
-imageData := dc.GetImageData(x, y, width, height)
+// Direct filters.
+out := advancegg.Grayscale(img)
+out = advancegg.Invert(img)
+out = advancegg.Sepia(img)
+out = advancegg.Sharpen(img)
+out = advancegg.EdgeDetection(img)
+out = advancegg.Emboss(img)
 
-// Put image data
-dc.PutImageData(imageData, x, y)
+// Parameterized filters.
+out = advancegg.Brightness(1.2)(img)
+out = advancegg.Contrast(1.1)(img)
+out = advancegg.Blur(3)(img)
+out = advancegg.Threshold(128)(img)
+out = advancegg.Pixelate(8)(img)
+out = advancegg.Noise(0.05)(img)
+out = advancegg.Posterize(6)(img)
+out = advancegg.Vignette(0.5)(img)
 
-// Create image data from image
-imageData := core.NewImageDataFromImage(img)
+// Compose filters.
+filtered := advancegg.Brightness(1.1)(img)
+filtered = advancegg.Contrast(1.05)(filtered)
 ```
 
-### High-Performance Filters
+## Resizing
 
-#### SIMD-Optimized Filters
 ```go
-// Fast grayscale conversion
-filtered := core.FastGrayscale(img)
+out := advancegg.ResizeImage(img, width, height)
+out = advancegg.ResizeImageFit(img, maxWidth, maxHeight)
+out = advancegg.ResizeImageFill(img, width, height)
+out = advancegg.ScaleImage(img, factor)
 
-// Fast brightness adjustment
-filtered = core.FastBrightness(1.5)(img)
-
-// Fast contrast adjustment
-filtered = core.FastContrast(1.3)(img)
-
-// Fast blur
-filtered = core.FastBlur(radius)(img)
-
-// Fast edge detection
-filtered = core.FastEdgeDetection()(img)
-
-// Fast sharpen
-filtered = core.FastSharpen(amount)(img)
-```
-
-#### Batch and Parallel Processing
-```go
-// Batch multiple filters
-batchFilter := core.BatchFilter(
-    core.FastGrayscale,
-    core.FastBrightness(1.2),
-    core.FastContrast(1.1),
-    core.FastBlur(3),
+out = advancegg.ResizeImageWithAlgorithm(
+    img, width, height, advancegg.ResizeLanczos,
 )
-result := batchFilter(img)
-
-// Parallel processing
-parallelFilter := core.ParallelFilter(core.FastBlur(5), 4) // 4 workers
-result = parallelFilter(img)
 ```
 
-#### Standard Filters
+Algorithms: `ResizeNearestNeighbor`, `ResizeBilinear`, `ResizeBicubic`,
+`ResizeLanczos`. Note: bicubic and Lanczos currently fall back to bilinear.
+
+## Clipping and Masks
+
 ```go
-// Basic filters
-filtered := core.Grayscale(img)
-filtered = core.Invert(img)
-filtered = core.Sepia(img)
-
-// Adjustments
-filtered = core.Brightness(factor)(img)
-filtered = core.Contrast(factor)(img)
-filtered = core.Gamma(gamma)(img)
-
-// Effects
-filtered = core.Blur(radius)(img)
-filtered = core.Sharpen(img)
-filtered = core.EdgeDetection(img)
-filtered = core.Emboss(img)
-
-// Color effects
-filtered = core.Hue(degrees)(img)
-filtered = core.Saturation(factor)(img)
-filtered = core.Threshold(value)(img)
-```
-
-### Clipping and Masking
-
-#### Clipping Paths
-```go
-// Set clipping region
 dc.DrawCircle(centerX, centerY, radius)
 dc.Clip()
 
-// Draw within clipped region
+// Draw inside the clip.
 dc.SetRGB(1, 0, 0)
 dc.DrawRectangle(0, 0, width, height)
 dc.Fill()
 
-// Reset clipping
 dc.ResetClip()
 ```
 
-#### Masking
 ```go
-// Create mask
-mask := advancegg.NewContext(width, height)
-mask.DrawCircle(centerX, centerY, radius)
-mask.Fill()
+// Build an alpha mask from a context.
+maskCtx := advancegg.NewContext(width, height)
+maskCtx.DrawCircle(centerX, centerY, radius)
+maskCtx.Fill()
+err := dc.SetMask(maskCtx.AsMask())
 
-// Apply mask
-dc.SetMask(mask.Image())
+// Inspect or invert the mask.
+mask := dc.AsMask()
+dc.InvertMask()
 ```
 
-### Export and Save
+## Layers
 
-#### Image Formats
 ```go
-// PNG (lossless)
-dc.SavePNG("output.png")
+dc.EnableLayers()
+layer := dc.AddLayer("Background")
+dc.SetActiveLayer(0)
+dc.SetActiveLayerByName("Background")
+active := dc.GetActiveLayer()
+dc.CompositeToImage()
+dc.DisableLayers()
+```
 
-// JPEG with quality
-dc.SaveJPEG("output.jpg", 95) // Quality 0-100
+Layer managers can also be used directly:
 
-// PDF
-dc.SavePDF("output.pdf")
+```go
+lm := advancegg.NewLayerManager(width, height)
+background := lm.AddLayer("Background")
+lm.InsertLayer(0, "Overlay")
+lm.MoveLayer(0, 1)
+lm.RemoveLayer(1)
+active = lm.GetActiveLayer()
+composited := lm.Composite()
+```
 
-// Custom writer
+Blend modes include `BlendModeNormal`, `BlendModeMultiply`, `BlendModeScreen`,
+`BlendModeOverlay`, `BlendModeSoftLight`, `BlendModeHardLight`,
+`BlendModeColorDodge`, `BlendModeColorBurn`, `BlendModeDarken`,
+`BlendModeLighten`, `BlendModeDifference`, `BlendModeExclusion`,
+`BlendModeHue`, `BlendModeSaturation`, `BlendModeColor`, `BlendModeLuminosity`,
+and the Porter-Duff modes (`BlendModeClear`, `BlendModeSource`, `BlendModeDest`,
+`BlendModeSrcOver`, `BlendModeDstOver`, `BlendModeSrcIn`, `BlendModeDstIn`,
+`BlendModeSrcOut`, `BlendModeDstOut`, `BlendModeSrcAtop`, `BlendModeDstAtop`,
+`BlendModeXor`, `BlendModeAdd`).
+
+## Batch Operations
+
+```go
+batch := advancegg.NewBatch()
+batch.Add(advancegg.BatchCircle{
+    X: x, Y: y, Radius: 10,
+    Color: color.White, Fill: true,
+})
+batch.Execute(dc)
+batch.Clear()
+
+// Context shortcuts.
+batch = dc.BeginBatch()
+dc.BatchCircles(circles)
+dc.BatchRectangles(rectangles)
+dc.BatchLines(lines)
+dc.BatchTexts(texts)
+dc.BatchImages(images)
+dc.ExecuteBatch(batch)
+```
+
+## Guides and Alignment
+
+```go
+dc.EnableGuides()
+gm := dc.GetGuideManager()
+guide := dc.AddGuide(position, advancegg.GuideHorizontal)
+snappedX, snappedY := dc.SnapPoint(x, y)
+
+gm = advancegg.NewGuideManager()
+advancegg.AlignTargetsLeft(targets)
+advancegg.AlignTargetsCenterHorizontal(targets)
+advancegg.DistributeHorizontally(targets)
+```
+
+## DOM Object Model and Hit Testing
+
+```go
+doc := advancegg.NewDocument()
+rect := advancegg.CreateRect(id, x, y, width, height)
+doc.AddElement(rect)
+doc.AddStyle(".card", advancegg.Style{Fill: color.White})
+doc.ApplyStyles()
+doc.Render(dc)
+
+element := doc.GetElementByID("card")
+elements := doc.GetElementsByClass("card")
+```
+
+```go
+hit := advancegg.CreateHitTestCircle("ball", x, y, radius)
+hitManager := advancegg.NewHitTestManager()
+hitManager.AddObject(hit)
+hits := hitManager.HitTest(x, y)
+first := hitManager.HitTestFirst(x, y)
+last := hitManager.HitTestLast(x, y)
+```
+
+Other hit-test shapes: `CreateHitTestRect`, `CreateHitTestEllipse`,
+`CreateHitTestPolygon`, `CreateHitTestLine`, `CreateHitTestPath`.
+
+## Animation
+
+```go
+animator := advancegg.NewAnimator(width, height, 30, 2*time.Second)
+animator.AddFrame(frame)
+err := animator.SaveGIF("output.gif")
+
+// Easing functions map t in 0..1 to an eased value.
+value := advancegg.AnimateProperty(0, 100, 0.5, advancegg.EaseInOut)
+c := advancegg.AnimateColor(color.RGBA{A: 255}, color.RGBA{R: 255, G: 255, B: 255, A: 255}, 0.5, advancegg.EaseOut)
+p := advancegg.AnimatePoint(start, end, 0.5, advancegg.EaseInOut)
+
+// Sequence builder.
+seq := advancegg.NewAnimationSequence()
+seq.AddStep(500*time.Millisecond, func(t float64, ctx *advancegg.Context) {
+    // draw the step using t
+}, advancegg.EaseInOut)
+animator = seq.Render(width, height, 30)
+
+// Easing: EaseLinear, EaseIn, EaseOut, EaseInOut, EaseInCubic,
+// EaseOutCubic, EaseInOutCubic, EaseBounce, EaseElastic.
+```
+
+Predefined animations: `FadeIn`, `FadeOut`, `SlideIn`, `AnimScale`,
+`AnimRotate`, `Pulse`. GIF export is available through `dc.SaveGIF(...)`.
+
+## ICC Color Management
+
+```go
+profile, err := advancegg.LoadICCProfile(iccData) // []byte
+dc.SetColorProfile(profile)
+
+converter := advancegg.NewColorConverter(sourceProfile, targetProfile)
+dc.SetColorConverter(converter)
+
+sRGB := advancegg.CreateSRGBProfile()
+adobeRGB := advancegg.CreateAdobeRGBProfile()
+```
+
+## Export
+
+```go
+err := dc.SavePNG("output.png")
+err = dc.SaveJPEG("output.jpg", 95) // quality 0..100
+err = dc.SaveJPG("output.jpg", 95)
+err = dc.SaveGIF("output.gif")
+err = dc.SaveBMP("output.bmp")
+err = dc.SaveTIFF("output.tiff")
+
 var buf bytes.Buffer
-dc.EncodePNG(&buf)
+err = dc.EncodePNG(&buf)
+err = dc.EncodeJPG(&buf, &jpeg.Options{Quality: 95})
 ```
 
-### Advanced Features
+There is no PDF exporter.
 
-#### Emoji Rendering
-```go
-// Get emoji renderer
-renderer := dc.GetEmojiRenderer()
+Package-level save helpers are also available: `advancegg.SavePNG`,
+`advancegg.SaveJPEG`, `advancegg.SaveGIF`, `advancegg.SaveBMP`,
+`advancegg.SaveTIFF`.
 
-// Load emoji font
-err := renderer.LoadEmojiFont("path/to/emoji.ttf")
-
-// Render emoji text
-dc.DrawString("Hello 👋 World 🌍", x, y)
-```
-
-#### Performance Monitoring
-```go
-// Enable performance tracking
-dc.SetPerformanceTracking(true)
-
-// Get performance metrics
-metrics := dc.GetPerformanceMetrics()
-fmt.Printf("Render time: %v\n", metrics.RenderTime)
-fmt.Printf("Memory usage: %d bytes\n", metrics.MemoryUsage)
-```
-
-## Constants and Enums
+## Constants
 
 ### Line Caps
+
 ```go
-advancegg.LineCapButt    // Flat line endings
-advancegg.LineCapRound   // Rounded line endings
-advancegg.LineCapSquare  // Square line endings
+advancegg.LineCapButt
+advancegg.LineCapRound
+advancegg.LineCapSquare
 ```
 
 ### Line Joins
+
 ```go
-advancegg.LineJoinMiter  // Sharp corners
-advancegg.LineJoinRound  // Rounded corners
-advancegg.LineJoinBevel  // Beveled corners
+advancegg.LineJoinRound
+advancegg.LineJoinBevel
+```
+
+### Fill Rules
+
+```go
+advancegg.FillRuleWinding
+advancegg.FillRuleEvenOdd
 ```
 
 ### Text Alignment
+
 ```go
-advance.SimpleAlignStart   // Left alignment
-advance.SimpleAlignCenter  // Center alignment
-advance.SimpleAlignEnd     // Right alignment
+advancegg.AlignLeft
+advancegg.AlignCenter
+advancegg.AlignRight
+
+advancegg.SimpleAlignStart
+advancegg.SimpleAlignCenter
+advancegg.SimpleAlignEnd
 ```
 
-### Blend Modes
+### Repeat Modes
+
 ```go
-advancegg.BlendModeNormal      // Normal blending
-advancegg.BlendModeMultiply    // Multiply blending
-advancegg.BlendModeScreen      // Screen blending
-advancegg.BlendModeOverlay     // Overlay blending
-// ... and more
+advancegg.RepeatBoth
+advancegg.RepeatX
+advancegg.RepeatY
+advancegg.RepeatNone
 ```
 
 ## Error Handling
 
-Most operations in AdvanceGG are designed to be safe and will not panic. However, some operations may return errors:
+Operations that touch the filesystem or parse input return errors:
 
 ```go
-// Font loading
-err := dc.LoadFontFace("font.ttf", 16)
-if err != nil {
-    log.Printf("Failed to load font: %v", err)
-    // Use default font
+// Font loading.
+if err := dc.LoadFontFace("font.ttf", 16); err != nil {
+    log.Printf("failed to load font: %v", err)
 }
 
-// Image loading
+// Image loading.
 img, err := advancegg.LoadImage("image.png")
 if err != nil {
-    log.Printf("Failed to load image: %v", err)
+    log.Printf("failed to load image: %v", err)
     return
 }
 
-// File saving
-err = dc.SavePNG("output.png")
-if err != nil {
-    log.Printf("Failed to save PNG: %v", err)
+// Saving.
+if err := dc.SavePNG("output.png"); err != nil {
+    log.Printf("failed to save PNG: %v", err)
 }
 ```
+
+Drawing, color, transform, clip, and layer calls do not return errors.
 
 ## Best Practices
 
 ### Performance
-1. **Reuse contexts** when possible to avoid allocation overhead
-2. **Use SIMD filters** for image processing operations
-3. **Batch operations** when applying multiple filters
-4. **Pre-load fonts** at application startup
-5. **Use appropriate image formats** (PNG for graphics, JPEG for photos)
 
-### Memory Management
-1. **Clear large images** when no longer needed
-2. **Use memory pooling** for frequent operations
-3. **Avoid creating many small contexts**
-4. **Monitor memory usage** in long-running applications
+1. Reuse a `Context` when rendering multiple frames of the same size.
+2. Batch many primitives with `BeginBatch` / `BatchCircles` instead of issuing
+   one call at a time.
+3. Pre-load fonts once at startup; re-loading a font per draw call is expensive.
+4. Reuse `Path2D` objects for shapes that appear in multiple frames.
+5. Choose PNG for graphics with sharp edges and JPEG for photographs.
+
+### Memory
+
+1. Drop references to large images when they are no longer needed.
+2. Prefer `ResizeImageFit` / `ResizeImageFill` over manual scaling loops.
+3. Avoid allocating a new context for every small drawing operation.
 
 ### Quality
-1. **Use high DPI** for crisp output on modern displays
-2. **Enable anti-aliasing** for smooth graphics
-3. **Choose appropriate line widths** for your output resolution
-4. **Test on different platforms** to ensure consistency
+
+1. Draw at the intended output resolution; AdvanceGG rasterizes with
+   anti-aliasing but does not scale vector output after the fact.
+2. Use `LoadFontFaceWithOptions` with a higher DPI when rendering for
+   high-density output.
+3. Keep line widths proportional to the output size.

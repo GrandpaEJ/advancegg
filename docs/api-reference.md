@@ -222,6 +222,14 @@ func (dc *Context) SetHexColor(x string)
 ```
 Sets the color using a hex color string (e.g., "#FF0000").
 
+### ColorFromHex
+```go
+func ColorFromHex(x string) color.RGBA
+```
+Parses a CSS-style hex color (`#f00`, `#ff0000`, or `#ff000080`) into a
+`color.RGBA` value, for use with gradients, patterns, and other APIs that take a
+`color.Color`.
+
 ## Text Functions
 
 ### DrawString
